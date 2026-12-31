@@ -16,6 +16,11 @@
     <Folder Include="wwwroot\images\" />
   </ItemGroup>
 
+  <!-- The toy shows its own source, so the page always matches what runs. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Services\FencerSim.cs" LogicalName="FencerSim.cs" />
+  </ItemGroup>
+
   <Target Name="SetGitMetadata" BeforeTargets="GetAssemblyAttributes">
     <Exec Command="git rev-parse --short HEAD" ConsoleToMSBuild="true" IgnoreExitCode="true" StandardOutputImportance="low" StandardErrorImportance="low">
       <Output TaskParameter="ConsoleOutput" PropertyName="GitShaResolved" />

@@ -1,0 +1,76 @@
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+<div class="toy">
+    <canvas @ref="_canvas" tabindex="0" role="img"
+            aria-label="Netcode demo: your fencer on top, what the other player sees below. Arrow keys move, space lunges."></canvas>
+    <p class="cap">Drag the fencer, or use arrow keys. Click or press space to lunge.</p>
+    <div class="ctl">
+        <label>
+            Lag
+            <input type="range" min="0" max="600" step="20" value="@_sim.LagMs"
+                   @oninput="e => _sim.LagMs = double.TryParse(e.Value?.ToString(), out var ms) ? ms : _sim.LagMs" />
+            <output>@_sim.LagMs ms</output>
+        </label>
+        <label><input type="checkbox" @bind="_sim.Smoothing" /> Smoothing</label>
+        <button type="button" class="textbtn" @onclick="ShowCode">Show the code</button>
+    </div>
+</div>
+
+<dialog class="code" @ref="_dialog" aria-label="FencerSim.cs">
+    <header>
+        <h3>FencerSim.cs</h3>
+        <form method="dialog"><button class="btn">Close</button></form>
+    </header>
+    <p>This is the C# running behind the toy right now, in your browser.</p>
+    <pre><code>@_source</code></pre>
+</dialog>
+
+@code {
+    private readonly FencerSim _sim = new();
+    private readonly double[] _frame = new double[6];
+    private ElementReference _canvas;
+    private ElementReference _dialog;
+    private DotNetObjectReference<FencerToy>? _self;
+    private string? _source;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        _self = DotNetObjectReference.Create(this);
+        await JS.TryInvokeVoidAsync("PortfolioFencer.start", _canvas, _self);
+    }
+
+    /// <summary>One animation frame: advance, then hand both poses to the drawing code.</summary>
+    [JSInvokable]
+    public double[] Frame(double nowMs, double dt)
+    {
+        _sim.Step(nowMs, dt);
+        (_frame[0], _frame[1], _frame[2]) = _sim.Owner;
+        (_frame[3], _frame[4], _frame[5]) = _sim.Remote;
+        return _frame;
+    }
+
+    [JSInvokable] public void MoveTo(double x) => _sim.MoveTo(x);
+    [JSInvokable] public void Walk(int direction) => _sim.Walk(direction);
+    [JSInvokable] public void Lunge(double nowMs) => _sim.Lunge(nowMs);
+    [JSInvokable] public void SetCalm(bool calm) => _sim.Calm = calm;
+
+    private async Task ShowCode()
+    {
+        if (_source is null)
+        {
+            using var stream = typeof(FencerSim).Assembly.GetManifestResourceStream("FencerSim.cs")!;
+            using var reader = new StreamReader(stream);
+            _source = await reader.ReadToEndAsync();
+            StateHasChanged();
+        }
+        await JS.TryInvokeVoidAsync("PortfolioFencer.showCode", _dialog);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await JS.TryInvokeVoidAsync("PortfolioFencer.stop");
+        _self?.Dispose();
+    }
+}

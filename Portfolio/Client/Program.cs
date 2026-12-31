@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using Portfolio;
+using Portfolio.Services;
 
 namespace Portfolio
 {
@@ -13,6 +14,8 @@ namespace Portfolio
             builder.RootComponents.Add<HeadOutlet>("head::after");
 
             builder.Services.AddScoped(sp => new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAddress) });
+
+            builder.Services.AddScoped<FeedService>();
 
             await builder.Build().RunAsync();
         }

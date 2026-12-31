@@ -1,0 +1,69 @@
+@inject FeedService Feed
+@inject NavigationManager Nav
+@inject IJSRuntime JS
+
+@if (Feed.Entries.Count > 0)
+{
+    <section class="band" id="patch-notes">
+        <div class="in">
+            <h2>Patch notes</h2>
+            <p class="sub">What changed lately, live from my posts, my releases and my game pages.</p>
+            @if (Feed.Entries.Select(e => e.Kind).Distinct().Count() > 1)
+            {
+                <div class="flt" role="group" aria-label="Filter patch notes">
+                    @foreach (var (label, kind) in Filters)
+                    {
+                        <button type="button" aria-pressed="@(_filter == kind ? "true" : "false")" @onclick="() => _filter = kind">@label</button>
+                    }
+                </div>
+            }
+            @foreach (var month in Feed.Entries.Where(e => _filter is null || e.Kind == _filter).GroupBy(e => e.At.ToLocalTime().ToString("yy.MM", System.Globalization.CultureInfo.InvariantCulture)))
+            {
+                <div class="month" @key="month.Key">
+                    <h3>@month.Key</h3>
+                    <div>
+                        @foreach (var e in month)
+                        {
+                            <article class="ent" @key="e.Url">
+                                <div class="verb">@e.Kind</div>
+                                <div>
+                                    <p>@e.Text</p>
+                                    @if (e.ImageUrl is not null)
+                                    {
+                                        <a href="@e.Url" target="_blank" rel="noopener">
+                                            <img src="@e.ImageUrl" alt="@(string.IsNullOrWhiteSpace(e.ImageAlt) ? $"Picture from my {e.Source} post" : e.ImageAlt)"
+                                                 loading="lazy" referrerpolicy="no-referrer" onerror="this.style.display='none'" />
+                                        </a>
+                                    }
+                                    <a class="src" href="@e.Url" target="_blank" rel="noopener">@($"{e.Source}, {Ago.Text(e.At)}")</a>
+                                </div>
+                            </article>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+}
+
+@code {
+    private static readonly (string Label, FeedKind? Kind)[] Filters =
+        { ("Everything", null), ("Posts", FeedKind.Said), ("Releases", FeedKind.Released) };
+
+    private FeedKind? _filter;
+    private bool _scrollWhenShown;
+
+    protected override async Task OnInitializedAsync()
+    {
+        // A direct link here arrives before the feeds do, so scroll once there is something to show.
+        _scrollWhenShown = Feed.Entries.Count == 0 && new Uri(Nav.Uri).Fragment == "#patch-notes";
+        await Feed.EnsureLoadedAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_scrollWhenShown || Feed.Entries.Count == 0) return;
+        _scrollWhenShown = false;
+        await JS.TryInvokeVoidAsync("BlazorScrollToId", "patch-notes");
+    }
+}

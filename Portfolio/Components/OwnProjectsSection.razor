@@ -1,0 +1,75 @@
+@inject FeedService Feed
+@implements IDisposable
+
+<section class="building band" id="building">
+    <div class="in">
+        <h2>Building now</h2>
+        <p class="sub">A game with my team, plus my own apps and tools.</p>
+        <div class="bench">
+            @foreach (var p in Projects)
+            {
+                <article class="crate @(p == Projects[0] ? "big" : null)">
+                    <img src="@p.Art" alt="" loading="lazy" />
+                    <div>
+                        <h3>@p.Name</h3>
+                        <p>@p.Text</p>
+                        @if (p.Repo is not null && Feed.Releases.TryGetValue(p.Repo, out var release))
+                        {
+                            <p class="ver"><a href="@release.Url" target="_blank" rel="noopener">@($"Latest: {release.Version}")</a>@($", {Ago.Text(release.At)}")</p>
+                        }
+                    </div>
+                    @if (p.Links.Length > 0)
+                    {
+                        <div class="links">
+                            @foreach (var l in p.Links)
+                            {
+                                <a href="@l.Href" target="_blank" rel="noopener">@l.Label</a>
+                            }
+                        </div>
+                    }
+                </article>
+            }
+        </div>
+        <p class="more"><a href="fetchgithubdata">All my public repositories</a></p>
+    </div>
+</section>
+
+@code {
+    private record Link(string Label, string Href);
+    private record Project(string Name, string? Repo, string Text, string Art, Link[] Links);
+
+    // Repo is the GitHub name used to look up the latest release. Art is the official icon or key art.
+    private static readonly Project[] Projects =
+    {
+        new("Chivalric Quest", null,
+            "A pixel-art platformer in Godot. I started Nightly Build Collective with Ondra, our main designer, and Henry joined us for audio. I do most of the programming and the tools, and all three of us have a say in the design. XP only counts once you reach a checkpoint, so every detour is a gamble. Demo planned for early 2027.",
+            "images/projects/chivalric-quest.png",
+            [new("Website", "https://chivalricquest.com/"), new("Nightly Build Collective", "https://nightlybuildcollective.com/")]),
+        new("GodotPrompter", "GodotPrompter",
+            "60 Godot skills that coding agents load on demand, with GDScript and C# examples. Open source, with over 1,000 stars.",
+            "images/projects/godotprompter.png",
+            [new("GitHub", "https://github.com/jame581/GodotPrompter")]),
+        new("Markd", "Markd",
+            "A day counter for Android and Windows that counts since or until any date. Free, no ads, no account.",
+            "images/projects/markd.svg",
+            [new("Website", "https://markd.janmesarc.online/"), new("Google Play", "https://play.google.com/store/apps/details?id=com.janmesarc.markd"), new("Microsoft Store", "https://apps.microsoft.com/detail/9N05867SQCN8")]),
+        new("HalfLife Caffeine", "HalfLifeCaffeine",
+            "A Garmin widget that tracks caffeine and tells you when you are safe to sleep.",
+            "images/projects/halflife-caffeine.svg",
+            [new("Connect IQ Store", "https://apps.garmin.com/en-US/apps/7f81c51f-3f4c-486b-b38f-444ac962df47"), new("GitHub", "https://github.com/jame581/HalfLifeCaffeine")]),
+        new("Logseq Brain", "LogseqBrain",
+            "Gives Claude a memory in a Logseq graph, so project notes follow you between devices.",
+            "images/projects/logseq-brain.png",
+            [new("GitHub", "https://github.com/jame581/LogseqBrain")]),
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        Feed.Changed += Refresh;
+        await Feed.EnsureLoadedAsync();
+    }
+
+    private void Refresh() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Feed.Changed -= Refresh;
+}

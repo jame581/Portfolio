@@ -1,0 +1,57 @@
+<section class="jams band" id="jams">
+    <div class="in">
+        <h2>Jams and experiments</h2>
+        <p class="sub">Smaller games and prototypes, most of them made in jams with friends.</p>
+        <div class="carts">
+            @foreach (var g in Games)
+            {
+                <a class="cart" href="@g.Href" target="_blank" rel="noopener">
+                    <img src="@g.Art" alt="" width="600" height="480" loading="lazy" />
+                    <div><b>@g.Title</b>@($"{g.Desc} {g.Year}.")</div>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+@code {
+    // Art is the cover from the itch.io page, cut to 5:4.
+    private record Jam(string Title, string Year, string Desc, string Href, string Art);
+
+    private static readonly Jam[] Games =
+    {
+        new("Tree Lover Journey", "2026", "A strategy game about keeping parrots fed and their trees standing. Made for Godot Wild Jam 90.",
+            "https://jame581.itch.io/tree-lover-journey",
+            "images/jams/tree-lover-journey.jpg"),
+        new("Someone Must Fall", "2026", "A 2D side-view boss fight, put together over a jam weekend.",
+            "https://hubacekjakub.itch.io/someone-must-fall",
+            "images/jams/someone-must-fall.jpg"),
+        new("Quest: Stop the Ritual", "2026", "A comedic cutscene about a hero who arrives exactly too late. GoedWare Game Jam 2.",
+            "https://hubacekjakub.itch.io/quest-stop-the-ritual",
+            "images/jams/quest-stop-the-ritual.jpg"),
+        new("Fast and Focused", "2025", "My entry for RatJam 2025, on the theme of autistic animals.",
+            "https://jame581.itch.io/fast-focused",
+            "images/jams/fast-focused.jpg"),
+        new("Brain and Gut", "2025", "Two halves of one body solving puzzles through the wreckage.",
+            "https://jame581.itch.io/brain-and-gut",
+            "images/jams/brain-and-gut.jpg"),
+        new("Pocketwatch", "2024", "A 60 second cutscene about a time loop.",
+            "https://jame581.itch.io/pocketwatch",
+            "images/jams/pocketwatch.jpg"),
+        new("Stellar Secrets", "2024", "A cosmic mystery I built with a team of five.",
+            "https://jame581.itch.io/stellar-secrets",
+            "images/jams/stellar-secrets.jpg"),
+        new("Night In The Mouseum", "2023", "A small adventure set in a museum after closing time.",
+            "https://jame581.itch.io/night-in-the-mouseum",
+            "images/jams/night-in-the-mouseum.jpg"),
+        new("Shoot Numbers", "2022", "An arcade shooter where the targets are arithmetic.",
+            "https://jame581.itch.io/shoot-numbers",
+            "images/jams/shoot-numbers.jpg"),
+        new("Rocket of Milky Way", "2022", "Launch a rocket, land it in one piece, do it again.",
+            "https://jame581.itch.io/romw",
+            "images/jams/romw.jpg"),
+        new("Submarinened", "2022", "Keep a leaking submarine running for as long as you can.",
+            "https://jame581.itch.io/submarinened",
+            "images/jams/submarinened.jpg"),
+    };
+}

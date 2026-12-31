@@ -26,6 +26,8 @@ The `<base href="/" />` in `wwwroot/index.html` is correct for the custom domain
 
 **Social preview card.** `og:image` is `wwwroot/assets/og-card.jpg`, rendered from `tools/og-card/og-card.html` by `tools/og-card/render.ps1` (headless Edge + Pillow). Its copy duplicates the hero (headline, shipped-titles count), so re-render it when those change; don't hand-edit the JPEG.
 
+**Site icon.** `favicon.png`, `favicon.ico` and `icon-192.png` are rendered from `tools/favicon/favicon.html` by `tools/favicon/render.ps1`. Raise `?v=` in `wwwroot/index.html` after a change, because browsers hold on to old icons.
+
 **Analytics.** A Google Analytics tag (`G-9D0H04KM1Y`) is hardcoded in `wwwroot/index.html`. Don't strip it inadvertently when editing the head.
 
 **Layout gotchas.** The menu collapses at 1060px; that number is in both `site.css` and `scripts.js`. On the games shelf the open game's panel sits between the spines through CSS `order`, and `.project-selector` is `display:contents`. Each dark or coloured band sets its own `--focus` colour. Blazor trims whitespace next to `@if`/`@foreach`, so put needed spaces inside C# strings (see `ExperienceSection.razor`).

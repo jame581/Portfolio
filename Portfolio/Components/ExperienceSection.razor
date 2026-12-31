@@ -1,52 +1,27 @@
-<section class="sec" id="experience">
-    <div class="sec-marker">
-        <span class="num">03</span>
-        <span>Experience</span>
-        <span class="rule"></span>
-        <span class="count">@Entries.Length roles</span>
-    </div>
-
-    <div class="xp-list">
-        @for (var i = 0; i < Entries.Length; i++)
+<section class="sheet band" id="experience">
+    <div class="in">
+        <h2>Experience</h2>
+        <p class="sub">Nine roles, from repairing computers to multiplayer gameplay.</p>
+        @foreach (var e in Entries)
         {
-            var e = Entries[i];
-            <div class="xp reveal">
-                @* Spaces live inside C# strings: Blazor trims whitespace next to code blocks. *@
-                <div class="xp-meta">
-                    <span class="xp-index">XP @((i + 1).ToString("D2"))</span>
-                    <div class="when">
-                        @($"{e.From} → ")@if (e.To is null)
-                        {
-                            <span class="now">now</span>
-                        }
-                        else
-                        {
-                            @e.To
-                        }
-                    </div>
-                </div>
-                <div class="role">
+            <article class="job">
+                <div>@($"{e.From} → {e.To ?? "now"}")</div>
+                <div>
                     <h3>@e.Role</h3>
                     <div class="co">
-                        @if (!string.IsNullOrEmpty(e.Href))
+                        @if (e.Href is not null)
                         {
-                            <a href="@e.Href" target="_blank" rel="noopener">@e.Company ↗</a>
+                            <a href="@e.Href" target="_blank" rel="noopener">@e.Company</a>
                         }
                         else
                         {
                             @e.Company
                         }
                     </div>
-                    <p class="desc">@e.Desc</p>
-                    <div class="tags">
-                        @foreach (var t in e.Tags)
-                        {
-                            <span class="tag">@t</span>
-                        }
-                    </div>
+                    <p>@e.Desc</p>
                     @if (e.Credits is not null)
                     {
-                        <p class="credits">
+                        <p>
                             @("Shipped from this role: ")
                             @foreach (var c in e.Credits)
                             {
@@ -54,8 +29,14 @@
                             }
                         </p>
                     }
+                    <div class="tags">
+                        @foreach (var t in e.Tags)
+                        {
+                            <span>@t</span>
+                        }
+                    </div>
                 </div>
-            </div>
+            </article>
         }
     </div>
 </section>

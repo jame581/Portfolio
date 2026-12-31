@@ -1,0 +1,57 @@
+<section class="band" id="about-me">
+    <div class="in">
+        <h2>About me</h2>
+        <div class="charsheet">
+            <img src="assets/profile1.jpg" alt="Jan Mesarc" loading="lazy" />
+            <div>
+                <p class="lead">
+                    I build gameplay and multiplayer systems in Unreal Engine and C++ at Flying Rat Studio.
+                    Before games I spent ten years on <b>.NET</b> backends and cloud, which comes in useful
+                    more often than I expected.
+                </p>
+                <div class="stats">
+                    @foreach (var s in Stats)
+                    {
+                        <div><div class="n">@s.Value</div>@s.Label</div>
+                    }
+                </div>
+                <dl class="facts">
+                    @foreach (var f in Facts)
+                    {
+                        <div>
+                            <dt>@f.Label</dt>
+                            <dd>@f.Value</dd>
+                        </div>
+                    }
+                </dl>
+            </div>
+        </div>
+        <EducationSection />
+        <SkillsSection />
+        <InterestsSection />
+    </div>
+</section>
+
+@code {
+    private record Stat(string Value, string Label);
+    private record Fact(string Label, string Value);
+
+    private static readonly Stat[] Stats =
+    {
+        new("5",   "Years in games"),
+        new("6",   "Shipped titles"),
+        new("10+", "Years engineering"),
+    };
+
+    private static readonly Fact[] Facts =
+    {
+        new("Based in",           "Prague, Czech Republic"),
+        new("Work authorization", "EU citizen, no sponsorship needed"),
+        new("Setup",              "Hybrid in Prague, or fully remote"),
+        new("Looking for",        "Gameplay or multiplayer programming on PC and console teams"),
+        new("Engagement",         "Full time or contract, from Q1 2027"),
+        new("Notice period",      "Two months"),
+        new("Languages",          "Czech, native. English, professional"),
+        new("Platforms shipped",  "PC, PlayStation, Xbox, Switch, Quest"),
+    };
+}

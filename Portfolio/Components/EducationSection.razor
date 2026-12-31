@@ -1,28 +1,16 @@
-<section class="sec" id="education">
-    <div class="sec-marker">
-        <span class="num">04</span>
-        <span>Education</span>
-        <span class="rule"></span>
-        <span class="count">@Entries.Length entries</span>
-    </div>
-
-    <div class="edu-list">
-        @for (var i = 0; i < Entries.Length; i++)
-        {
-            var e = Entries[i];
-            <div class="edu reveal">
-                <div class="edu-meta">
-                    <span class="edu-index">ED @((i + 1).ToString("D2"))</span>
-                    <div class="when">@e.When</div>
-                </div>
-                <div>
-                    <h3>@e.School</h3>
-                    <div class="deg">@e.Degree</div>
-                    <p>@e.Desc</p>
-                </div>
+<section class="about-part" id="education">
+    <h3>Education</h3>
+    @foreach (var e in Entries)
+    {
+        <article class="job">
+            <div>@e.When</div>
+            <div>
+                <h4>@e.School</h4>
+                <div class="co">@e.Degree</div>
+                <p>@e.Desc</p>
             </div>
-        }
-    </div>
+        </article>
+    }
 </section>
 
 @code {

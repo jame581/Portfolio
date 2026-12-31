@@ -1,81 +1,48 @@
 @inject IJSRuntime JS
 
-<section class="sec" id="projects">
-    <div class="sec-marker">
-        <span class="num">02</span>
-        <span>Shipped titles and projects</span>
-        <span class="rule"></span>
-        <span class="count">@(ShippedTitles.Length + ItchEntries.Length) entries</span>
-    </div>
-
-    <h2>Professional</h2>
-    <p class="lede" style="margin-top:6px">Commercial titles I have contributed to as a gameplay or systems programmer.</p>
-
-    <div class="project-explorer">
-        <div class="project-selector" role="tablist" aria-label="Shipped projects" aria-orientation="vertical" @onkeydown="HandleProjectKey">
-            @for (var i = 0; i < ShippedTitles.Length; i++)
-            {
-                var projectIndex = i;
-                var project = ShippedTitles[projectIndex];
-                <button type="button"
-                        class="project-option @(projectIndex == _selectedProjectIndex ? "selected" : null)"
-                        role="tab"
-                        aria-selected="@(projectIndex == _selectedProjectIndex)"
-                        aria-controls="selected-project-panel"
-                        aria-posinset="@(projectIndex + 1)"
-                        aria-setsize="@ShippedTitles.Length"
-                        id="project-tab-@projectIndex"
-                        data-project-index="@projectIndex"
-                        tabindex="@(projectIndex == _selectedProjectIndex ? 0 : -1)"
-                        @onclick="() => SelectProject(projectIndex)">
-                    <span class="project-option-index">@((projectIndex + 1).ToString("D2"))</span>
-                    <span class="project-option-title">@project.Title</span>
-                </button>
-            }
+<section class="shelfband" id="projects">
+    <div class="in">
+        <h2>Shipped games</h2>
+        <p class="sub">Commercial titles I worked on as a gameplay or systems programmer. Pull one off the shelf.</p>
+        <div class="shelf">
+            <div class="project-selector" role="tablist" aria-label="Shipped games" @onkeydown="HandleProjectKey">
+                @for (var i = 0; i < ShippedTitles.Length; i++)
+                {
+                    var index = i;
+                    var game = ShippedTitles[index];
+                    var selected = index == _selectedProjectIndex;
+                    <button type="button"
+                            class="project-option spine @(selected ? "selected" : null)"
+                            style="@game.Spine;order:@(index * 2)"
+                            role="tab"
+                            aria-selected="@(selected ? "true" : "false")"
+                            aria-controls="selected-project-panel"
+                            id="project-tab-@index"
+                            data-project-index="@index"
+                            tabindex="@(selected ? 0 : -1)"
+                            @onclick="() => SelectProject(index)"><span>@game.Title</span></button>
+                }
+            </div>
+            <article class="game" id="selected-project-panel" role="tabpanel"
+                     style="order:@(_selectedProjectIndex * 2 + 1)"
+                     aria-labelledby="project-tab-@_selectedProjectIndex">
+                <img src="@SelectedProject.Img" alt="" />
+                <div class="txt">
+                    <h3>@SelectedProject.Title</h3>
+                    <div class="role">@SelectedProject.Role</div>
+                    <p>@SelectedProject.Desc</p>
+                    <p>
+                        @($"{SelectedProject.Year}, on {SelectedProject.Platforms}. ")
+                        @foreach (var l in SelectedProject.Links)
+                        {
+                            <a href="@l.Href" target="_blank" rel="noopener">@LinkText(l)</a>@(" ")
+                        }
+                    </p>
+                </div>
+            </article>
         </div>
-
-        <article class="project-panel" id="selected-project-panel" role="tabpanel" aria-labelledby="project-tab-@_selectedProjectIndex" aria-live="polite">
-            <div class="project-position">@((_selectedProjectIndex + 1).ToString("D2")) / @ShippedTitles.Length.ToString("D2")</div>
-            <div class="project-cover">
-                <img src="@SelectedProject.Img" alt="@SelectedProject.Title" loading="lazy" />
-                <span class="badge">@SelectedProject.Badge</span>
-            </div>
-            <div class="project-details">
-                <div class="pmeta">
-                    <span class="yr">@SelectedProject.Year</span>
-                    <span>@SelectedProject.Platforms</span>
-                </div>
-                <h4>@SelectedProject.Title</h4>
-                <p class="desc">@SelectedProject.Desc</p>
-                <div class="links">
-                    @foreach (var l in SelectedProject.Links)
-                    {
-                        <a href="@l.Href" target="_blank" rel="noopener">@l.Label ↗</a>
-                    }
-                </div>
-            </div>
-        </article>
     </div>
-
-    <h2 style="margin-top:clamp(44px,5vw,64px)">Jams and experiments</h2>
-    <p class="lede" style="margin-top:6px">Smaller games and prototypes, most of them made in jams with friends.</p>
-
-    <div class="itch-grid">
-        @foreach (var g in ItchEntries)
-        {
-            <a class="itch-card reveal" href="@g.Href" target="_blank" rel="noopener">
-                <div class="top">
-                    <h5>@g.Title</h5>
-                    <span class="yr">@g.Year</span>
-                </div>
-                <p>@g.Desc</p>
-                <div class="row">
-                    <span>@g.Host</span>
-                    <span class="play">play ↗</span>
-                </div>
-            </a>
-        }
-    </div>
+    <div class="plank"></div>
 </section>
 
 @code {
@@ -86,13 +53,10 @@
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
         if (firstRender)
-            await JS.InvokeVoidAsync("PortfolioBindProjectKeys");
+            await JS.TryInvokeVoidAsync("PortfolioBindProjectKeys");
     }
 
-    private void SelectProject(int index)
-    {
-        _selectedProjectIndex = Math.Clamp(index, 0, ShippedTitles.Length - 1);
-    }
+    private void SelectProject(int index) => _selectedProjectIndex = index;
 
     private async Task HandleProjectKey(KeyboardEventArgs e)
     {
@@ -102,45 +66,40 @@
             "ArrowUp" or "ArrowLeft" => (_selectedProjectIndex - 1 + projectCount) % projectCount,
             "ArrowDown" or "ArrowRight" => (_selectedProjectIndex + 1) % projectCount,
             "Home" => 0,
-            "End" => ShippedTitles.Length - 1,
+            "End" => projectCount - 1,
             _ => _selectedProjectIndex
         };
-
-        if (nextIndex == _selectedProjectIndex && e.Key is not ("Home" or "End"))
-            return;
+        if (nextIndex == _selectedProjectIndex) return;
 
         SelectProject(nextIndex);
-        await JS.InvokeVoidAsync("PortfolioFocusProject", _selectedProjectIndex);
+        await JS.TryInvokeVoidAsync("PortfolioFocusProject", _selectedProjectIndex);
     }
 
-    private record Shipped(string Title, string Year, string Platforms, string Badge, string Img,
+    private static string LinkText(ProjectLink link) => link.Label == "Steam" ? "Steam page" : "Official site";
+
+    // Spine holds the box colour, its text colour and its height on the shelf.
+    private record Shipped(string Title, string Year, string Platforms, string Role, string Img, string Spine,
                            string Desc, ProjectLink[] Links);
     private record ProjectLink(string Label, string Href);
-
-    private record ItchEntry(string Title, string Year, string Desc, string Href)
-    {
-        // Jan's own pages show the full subdomain; collaborators' pages just say itch.io.
-        public string Host => new Uri(Href).Host == "jame581.itch.io" ? "jame581.itch.io" : "itch.io";
-    }
 
     private static readonly Shipped[] ShippedTitles =
     {
         new("Darkest Dungeon: The Fire's Edge", "2026", "PC",
-            "Gameplay programmer, co-dev", "images/fires-edge.jpg",
+            "Gameplay programmer, co-dev", "images/fires-edge.jpg", "--c:#c7341f;--t:#fff;--h:440px",
             "A major DLC for the gothic roguelike. I implemented the DLC on the code side, from new mechanics to content systems.",
             new[]
             {
                 new ProjectLink("Steam", "https://store.steampowered.com/app/4964110/Darkest_Dungeon_The_Fires_Edge/"),
             }),
         new("MOTHERGUNSHIP: FORGE", "2023", "PC VR, Quest",
-            "Engine migration, UE4 to UE5", "images/mothergunship-forge.jpg",
+            "Engine migration, UE4 to UE5", "images/mothergunship-forge.jpg", "--c:#f5b51f;--t:#241a3d;--h:405px",
             "A VR shooter about forging absurd guns and firing them into a metal alien. I ported it from UE4 to UE5 and fixed the fallout in C++.",
             new[]
             {
                 new ProjectLink("Steam", "https://store.steampowered.com/app/1931240/MOTHERGUNSHIP_FORGE/"),
             }),
         new("Beat Saber", "Joined 2022", "Quest, PC VR, PS VR",
-            "Post-launch updates, co-dev", "images/beat-saber.jpg",
+            "Post-launch updates, co-dev", "images/beat-saber.jpg", "--c:#2b62d9;--t:#fff;--h:425px",
             "The VR rhythm game where you slash beats to music. I joined long after launch, on content updates and platform support.",
             new[]
             {
@@ -148,7 +107,7 @@
                 new ProjectLink("Site",  "https://beatsaber.com/"),
             }),
         new("Phantom Fury", "2024", "PC, console",
-            "Gameplay systems, co-dev", "images/phantom-fury.jpg",
+            "Gameplay systems, co-dev", "images/phantom-fury.jpg", "--c:#f3ead6;--t:#241a3d;--h:390px",
             "A retro-styled shooter with improvised weapons and a road trip across the country. I built gameplay systems and weapon behaviour.",
             new[]
             {
@@ -156,7 +115,7 @@
                 new ProjectLink("Site",  "https://www.slipgate-ironworks.com/phantom-fury/"),
             }),
         new("The Last Oricru", "2022", "PC, PS5, Xbox Series",
-            "Gameplay and co-op networking", "images/the-last-oricru.jpg",
+            "Gameplay and co-op networking", "images/the-last-oricru.jpg", "--c:#137a78;--t:#fff;--h:440px",
             "A story-driven action RPG built around player choice and co-op. I worked on gameplay and the replication behind shared play.",
             new[]
             {
@@ -164,27 +123,12 @@
                 new ProjectLink("Site",  "https://lastoricru.com/"),
             }),
         new("Darkest Dungeon", "Joined 2022", "PC, console",
-            "Studio title, support work", "images/darkest-dungeon.jpg",
+            "Studio title, support work", "images/darkest-dungeon.jpg", "--c:#e88a8a;--t:#241a3d;--h:412px",
             "The turn-based gothic roguelike about what adventuring does to the people who do it. My work here is post-launch, alongside the DLC.",
             new[]
             {
                 new ProjectLink("Steam", "https://store.steampowered.com/app/262060/Darkest_Dungeon/"),
                 new ProjectLink("Site",  "https://www.darkestdungeon.com/"),
             }),
-    };
-
-    private static readonly ItchEntry[] ItchEntries =
-    {
-        new("Tree Lover Journey",     "2026", "A strategy game about keeping parrots fed and their trees standing. Made for Godot Wild Jam 90.", "https://jame581.itch.io/tree-lover-journey"),
-        new("Some Must Fall",         "2026", "A 2D side-view boss fight, put together over a jam weekend.",                                   "https://hubacekjakub.itch.io/someone-must-fall"),
-        new("Quest: Stop the Ritual", "2026", "A comedic cutscene about a hero who arrives exactly too late. GoedWare Game Jam 2.",             "https://hubacekjakub.itch.io/quest-stop-the-ritual"),
-        new("Fast and Focused",       "2025", "My entry for RatJam 2025, on the theme of autistic animals.",                                   "https://jame581.itch.io/fast-focused"),
-        new("Brain and Gut",          "2025", "Two halves of one body solving puzzles through the wreckage.",                                  "https://jame581.itch.io/brain-and-gut"),
-        new("Pocketwatch",            "2024", "A 60 second cutscene about a time loop.",                                                       "https://jame581.itch.io/pocketwatch"),
-        new("Stellar Secrets",        "2024", "A cosmic mystery I built with a team of five.",                                                 "https://jame581.itch.io/stellar-secrets"),
-        new("Night In The Mouseum",   "2023", "A small adventure set in a museum after closing time.",                                         "https://jame581.itch.io/night-in-the-mouseum"),
-        new("Shoot Numbers",          "2022", "An arcade shooter where the targets are arithmetic.",                                           "https://jame581.itch.io/shoot-numbers"),
-        new("Rocket of Milky Way",    "2022", "Launch a rocket, land it in one piece, do it again.",                                           "https://jame581.itch.io/romw"),
-        new("Submarinened",           "2022", "Keep a leaking submarine running for as long as you can.",                                      "https://jame581.itch.io/submarinened"),
     };
 }

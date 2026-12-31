@@ -1,52 +1,42 @@
-<section class="sec" id="skills">
-    <div class="sec-marker">
-        <span class="num">05</span>
-        <span>Skills</span>
-        <span class="rule"></span>
-        <span class="count">@Blocks.Length groups</span>
-    </div>
-
-    <p class="lede skills-lede">
+<section class="about-part" id="skills">
+    <h3>Skills</h3>
+    <p>
         I am a specialised game programmer with <b>ten years of software engineering</b> behind me.
         My primary tools are <b>Unreal Engine with C++</b> and <b>Godot with C#</b>, and I am comfortable
         across backend, cloud and cross-platform stacks when a job calls for it.
     </p>
-
-    <div class="skill-blocks">
+    <div class="skills">
         @foreach (var block in Blocks)
         {
-            <div class="skill-block">
-                <div class="label"><span class="num">@block.Num</span>@block.Label</div>
-                <div class="skill-list">
-                    @foreach (var s in block.Items)
-                    {
-                        <span class="chip">
-                            @s.Name
-                            <span class="ticks">
-                                @for (var i = 1; i <= MaxLevel; i++)
-                                {
-                                    <i class="@(i <= s.Level ? "on" : null)"></i>
-                                }
-                            </span>
+            <div>
+                <h4>@block.Label</h4>
+                @foreach (var s in block.Items)
+                {
+                    <div class="skill">
+                        <span>@s.Name</span>
+                        <span class="pips" role="img" aria-label="@($"{s.Level} of {MaxLevel}")">
+                            @for (var i = 1; i <= MaxLevel; i++)
+                            {
+                                <i class="@(i <= s.Level ? "on" : null)"></i>
+                            }
                         </span>
-                    }
-                </div>
+                    </div>
+                }
             </div>
         }
     </div>
-
-    <p class="skill-note">Five ticks means I have shipped production work with it. Three means I am productive with docs open.</p>
+    <p>Five ticks means I have shipped production work with it. Three means I am productive with docs open.</p>
 </section>
 
 @code {
     private const int MaxLevel = 5;
 
     private record Skill(string Name, int Level);
-    private record SkillBlock(string Num, string Label, Skill[] Items);
+    private record SkillBlock(string Label, Skill[] Items);
 
     private static readonly SkillBlock[] Blocks =
     {
-        new("01", "Languages", new[]
+        new("Languages", new[]
         {
             new Skill("C#", 5),
             new Skill("C++", 4),
@@ -54,7 +44,7 @@
             new Skill("GDScript", 3),
             new Skill("HTML and CSS", 4),
         }),
-        new("02", "Game engines", new[]
+        new("Game engines", new[]
         {
             new Skill("Unreal Engine", 5),
             new Skill("Godot", 4),
@@ -62,7 +52,7 @@
             new Skill("Gameplay systems", 5),
             new Skill("UI implementation", 4),
         }),
-        new("03", "Backend and cloud", new[]
+        new("Backend and cloud", new[]
         {
             new Skill(".NET and ASP.NET", 5),
             new Skill("Blazor", 4),
@@ -71,7 +61,7 @@
             new Skill("Azure", 3),
             new Skill("Docker", 3),
         }),
-        new("04", "Cross-platform", new[]
+        new("Cross-platform", new[]
         {
             new Skill(".NET MAUI", 4),
             new Skill("Xamarin Forms", 4),

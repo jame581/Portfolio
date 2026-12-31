@@ -1,74 +1,57 @@
 @page "/fetchgithubdata"
 @inject HttpClient Http
-@inject NavigationManager Nav
 
 <PageTitle>Public repositories, Jan Mesarc</PageTitle>
 
-<div class="page">
-    <div class="sec-marker">
-        <span class="num">07</span>
-        <span>Public repositories</span>
-        <span class="rule"></span>
-        <a href="/#about" @onclick="GoHome" @onclick:preventDefault>← Back</a>
-    </div>
+<div class="in page">
+    <a href="/#building">Back to the portfolio</a>
+    <h1>Public repositories</h1>
+    <p>Everything I keep in the open on GitHub, most recently updated first.</p>
 
-    <div class="repos-head">
-        <div>
-            <h2>github.com/jame581</h2>
-            <div class="meta">Sorted by recent activity</div>
-        </div>
-        <label class="repo-search">
-            <span>⌕</span>
-            <input @bind="query" @bind:event="oninput" placeholder="filter repositories…" />
+    @if (failed)
+    {
+        <p class="more">GitHub did not answer. <a href="https://github.com/jame581" target="_blank" rel="noopener">See my repositories on GitHub.</a></p>
+    }
+    else if (repositories is null)
+    {
+        <p class="more">Loading repositories…</p>
+    }
+    else
+    {
+        var filtered = Filter(repositories, query);
+        <label class="search">
+            Search
+            <input type="search" @bind="query" @bind:event="oninput" placeholder="Name, description or language" />
         </label>
-    </div>
-
-    <div class="repo-list">
-        @if (repositories is null)
+        @if (filtered.Count == 0)
         {
-            <div class="repo-empty">Loading repositories…</div>
+            <p>No repositories match “@query”.</p>
         }
-        else
+        @foreach (var r in filtered)
         {
-            var filtered = Filter(repositories, query);
-            @if (filtered.Count == 0)
-            {
-                <div class="repo-empty">no repositories match &ldquo;@query&rdquo;</div>
-            }
-            else
-            {
-                @foreach (var r in filtered)
+            <a class="repo" href="@r.Html_Url" target="_blank" rel="noopener" @key="r.Html_Url">
+                <h2>@r.Name</h2>
+                @if (!string.IsNullOrEmpty(r.Description))
                 {
-                    <a class="repo" href="@r.Html_Url" target="_blank" rel="noopener">
-                        <div>
-                            <div class="name">
-                                @r.Name
-                                <span class="vis">public</span>
-                            </div>
-                            @if (!string.IsNullOrEmpty(r.Description))
-                            {
-                                <p>@r.Description</p>
-                            }
-                            <div class="stats">
-                                @if (!string.IsNullOrEmpty(r.Language))
-                                {
-                                    <span><span class="lang">●</span> @r.Language</span>
-                                }
-                                <span>★ @r.Stargazers_Count</span>
-                                <span>updated @Relative(r.Pushed_At ?? r.Updated_At)</span>
-                            </div>
-                        </div>
-                        <div class="right">↗</div>
-                    </a>
+                    <p>@r.Description</p>
                 }
-            }
+                <div class="meta">
+                    @if (!string.IsNullOrEmpty(r.Language))
+                    {
+                        <span>@r.Language</span>
+                    }
+                    <span>@($"★ {r.Stargazers_Count}")</span>
+                    <span>@($"Updated {Ago.Text(r.Pushed_At ?? r.Updated_At)}")</span>
+                </div>
+            </a>
         }
-    </div>
+    }
 </div>
 
 @code {
     private List<Repo>? repositories;
     private string query = "";
+    private bool failed;
 
     protected override async Task OnInitializedAsync()
     {
@@ -82,11 +65,9 @@
         }
         catch
         {
-            repositories = new List<Repo>();
+            failed = true;
         }
     }
-
-    private void GoHome() => Nav.NavigateTo("/#about");
 
     private static List<Repo> Filter(List<Repo> all, string q)
     {
@@ -99,16 +80,6 @@
             .ToList();
     }
 
-    private static string Relative(DateTime utc)
-    {
-        var span = DateTime.UtcNow - utc;
-        if (span.TotalDays < 1)   return "today";
-        if (span.TotalDays < 7)   return $"{(int)span.TotalDays}d";
-        if (span.TotalDays < 30)  return $"{(int)(span.TotalDays / 7)}w";
-        if (span.TotalDays < 365) return $"{(int)(span.TotalDays / 30)}mo";
-        return $"{(int)(span.TotalDays / 365)}y";
-    }
-
     private class Repo
     {
         public string? Name { get; set; }
@@ -116,8 +87,8 @@
         public string? Html_Url { get; set; }
         public string? Language { get; set; }
         public int Stargazers_Count { get; set; }
-        public DateTime? Pushed_At { get; set; }
-        public DateTime Updated_At { get; set; }
+        public DateTimeOffset? Pushed_At { get; set; }
+        public DateTimeOffset Updated_At { get; set; }
         public bool Fork { get; set; }
     }
 }

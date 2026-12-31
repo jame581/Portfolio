@@ -34,7 +34,7 @@
     <!-- Google fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=Geist:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Hanken+Grotesk:wght@400;500;700&display=swap" rel="stylesheet" />
     <script>
         (() => {
             let theme = "dark";
@@ -51,12 +51,24 @@
 </head>
 
 <body>
+    <!-- Shown until Blazor starts. Keep the text in step with AboutSection.razor. -->
     <div id="app">
-        <svg class="loading-progress">
-            <circle r="40%" cx="50%" cy="50%" />
-            <circle r="40%" cx="50%" cy="50%" />
-        </svg>
-        <div class="loading-progress-text"></div>
+        <header class="top"><div class="in"><span class="name">Jan Mesarc</span></div></header>
+        <main>
+            <section class="in hero">
+                <div>
+                    <h1>I build game systems that ship.</h1>
+                    <p class="intro">
+                        Gameplay and multiplayer programmer at Flying Rat Studio in Prague.
+                        Unreal Engine and C++, six shipped titles on PC, console and VR.
+                    </p>
+                    <div class="btns">
+                        <a class="btn" href="/#projects">See the games</a>
+                        <a class="btn alt" href="mailto:jan.mesarc@outlook.com">Get in touch</a>
+                    </div>
+                </div>
+            </section>
+        </main>
     </div>
 
     <div id="blazor-error-ui">

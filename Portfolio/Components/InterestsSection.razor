@@ -1,25 +1,13 @@
-<section class="sec" id="interests">
-    <div class="sec-marker">
-        <span class="num">06</span>
-        <span>Interests</span>
-        <span class="rule"></span>
-        <span class="count">@Entries.Length entries</span>
-    </div>
-
-    <p class="lede interests-lede">
+<section class="about-part" id="interests">
+    <h3>Interests</h3>
+    <p>
         Away from a keyboard I am usually doing sport, travelling, or on a snowboard.
         New tech and new techniques are a constant either way.
     </p>
-
-    @* Track count (2, or 4 above 760px) must divide the item count, or the grid
-       background shows through the empty cells. *@
-    <div class="interests-grid">
+    <div class="interests">
         @foreach (var it in Entries)
         {
-            <div class="interest">
-                <div class="k">@it.Kind</div>
-                <div class="v">@it.Value</div>
-            </div>
+            <div><b>@it.Kind</b>@it.Value</div>
         }
     </div>
 </section>

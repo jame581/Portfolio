@@ -1,5 +1,6 @@
 @inject IJSRuntime JSRuntime
 @inject NavigationManager NavigationManager
+@implements IDisposable
 
 @code {
 
@@ -14,12 +15,7 @@
     {
         await base.OnAfterRenderAsync(firstRender);
 
-        if (firstRender)
-        {
-            await JSRuntime.InvokeVoidAsync("initScrollReveal");
-        }
-
-        await ScrollToFragment();
+        if (firstRender) await ScrollToFragment();
     }
 
     private async void OnLocationChanged(object? sender, LocationChangedEventArgs e)
@@ -44,8 +40,10 @@
 
             if (!string.IsNullOrEmpty(elementId))
             {
-                await JSRuntime.InvokeVoidAsync("BlazorScrollToId", elementId);
+                await JSRuntime.TryInvokeVoidAsync("BlazorScrollToId", elementId);
             }
         }
     }
+
+    public void Dispose() => NavigationManager.LocationChanged -= OnLocationChanged;
 }

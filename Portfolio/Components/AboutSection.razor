@@ -1,86 +1,14 @@
-@inject IJSRuntime JS
-
-<section class="sec hero" id="about">
-    <div class="hero-meta">
-        <span><span class="hero-meta-label">Base</span>Prague, Czech Republic</span>
-        <span><span class="hero-meta-label">Email</span><a href="mailto:jan.mesarc@outlook.com">jan.mesarc@outlook.com</a></span>
-        <span class="available"><span class="pulse"></span><span><span class="hero-meta-label">Status</span>Open to collaborations from Q1 2027</span></span>
-    </div>
-
-    <div class="hero-grid">
-        <div>
-            <h1 class="statement reveal">I build game systems that <span class="mark">ship</span>.</h1>
-
-            <p class="hero-tag reveal">
-                I build <b>gameplay and multiplayer systems</b> in <b>Unreal Engine</b> and <b>C++</b> at
-                <b>Flying Rat Studio</b>, with <b>6 shipped titles</b> across PC and console.
-                Before games I spent ten years on <b>.NET</b> backends and cloud, which comes in useful
-                more often than I expected.
-            </p>
-
-            <div class="cta-row reveal">
-                <a href="/#projects" class="btn btn-primary"
-                   @onclick='() => ScrollTo("projects")' @onclick:preventDefault>
-                    See the shipped titles <span class="arrow">↓</span>
-                </a>
-                <a href="mailto:jan.mesarc@outlook.com" class="btn">
-                    Get in touch <span class="arrow">→</span>
-                </a>
-            </div>
+<section class="in hero" id="about">
+    <div>
+        <h1>I build game systems that ship.</h1>
+        <p class="intro">
+            Gameplay and multiplayer programmer at Flying Rat Studio in Prague.
+            Unreal Engine and C++, six shipped titles on PC, console and VR.
+        </p>
+        <div class="btns">
+            <a class="btn" href="/#projects">See the games</a>
+            <a class="btn alt" href="mailto:jan.mesarc@outlook.com">Get in touch</a>
         </div>
-
-        <figure class="portrait reveal">
-            <img src="assets/profile1.jpg" alt="Jan Mesarc" />
-            <figcaption>Prague, 2026</figcaption>
-        </figure>
     </div>
-
-    <div class="hero-stats reveal">
-        @foreach (var s in Stats)
-        {
-            <div>
-                <div class="n">@s.Value</div>
-                <div class="l">@s.Label</div>
-            </div>
-        }
-    </div>
-
-    <dl class="facts reveal">
-        @foreach (var f in Facts)
-        {
-            <div>
-                <dt>@f.Label</dt>
-                <dd>@f.Value</dd>
-            </div>
-        }
-    </dl>
+    <FencerToy />
 </section>
-
-@code {
-    private record Stat(string Value, string Label);
-    private record Fact(string Label, string Value);
-
-    private static readonly Stat[] Stats =
-    {
-        new("5",   "Years in games"),
-        new("6",   "Shipped titles"),
-        new("10+", "Years engineering"),
-    };
-
-    private static readonly Fact[] Facts =
-    {
-        new("Based in",           "Prague, Czech Republic"),
-        new("Work authorization", "EU citizen, no sponsorship needed"),
-        new("Setup",              "Hybrid in Prague, or fully remote"),
-        new("Looking for",        "Gameplay or multiplayer programming on PC and console teams"),
-        new("Engagement",         "Full time or contract, from Q1 2027"),
-        new("Notice period",      "Two months"),
-        new("Languages",          "Czech, native. English, professional"),
-        new("Platforms shipped",  "PC, PlayStation, Xbox, Switch, Quest"),
-    };
-
-    private async Task ScrollTo(string id)
-    {
-        await JS.InvokeVoidAsync("BlazorScrollToId", id);
-    }
-}

@@ -1,0 +1,30 @@
+<section class="contact band" id="contact">
+    <div class="in">
+        <h2>Need a gameplay programmer?</h2>
+        <p>I am open to collaborations from Q1 2027, in Prague or remote.</p>
+        <a class="mail" href="mailto:jan.mesarc@outlook.com">jan.mesarc@outlook.com</a>
+        <div class="social">
+            @foreach (var (label, href) in Profiles)
+            {
+                <a href="@href" target="_blank" rel="me noopener">@label</a>
+            }
+        </div>
+        <div class="colophon">
+            <span>© 2026 Jan Mesarc</span>
+            <span>Built with Blazor WebAssembly</span>
+            <span>@($"v5.0, build {BuildInfo.BuildDate}")</span>
+        </div>
+    </div>
+</section>
+
+@code {
+    private static readonly (string Label, string Href)[] Profiles =
+    {
+        ("LinkedIn", "https://www.linkedin.com/in/jan-mesarc/"),
+        ("GitHub", "https://github.com/jame581"),
+        ("itch.io", "https://jame581.itch.io/"),
+        ("Mastodon", "https://mastodon.gamedev.place/@jame_581"),
+        ("Bluesky", "https://bsky.app/profile/jame581.bsky.social"),
+        ("X", "https://twitter.com/jame581"),
+    };
+}

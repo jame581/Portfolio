@@ -6,7 +6,11 @@
     <NotFound>
         <PageTitle>Not found</PageTitle>
         <LayoutView Layout="@typeof(MainLayout)">
-            <p role="alert">Sorry, there's nothing at this address.</p>
+            <div class="in page">
+                <h1>Page not found</h1>
+                <p role="alert">Sorry, there's nothing at this address.</p>
+                <p class="more"><a href="/">Back to the portfolio</a></p>
+            </div>
         </LayoutView>
     </NotFound>
 </Router>

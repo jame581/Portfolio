@@ -55,10 +55,11 @@
 
     protected override async Task OnInitializedAsync()
     {
+        using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(6));
         try
         {
             var data = await Http.GetFromJsonAsync<List<Repo>>(
-                "https://api.github.com/users/jame581/repos?per_page=100");
+                "https://api.github.com/users/jame581/repos?per_page=100", limit.Token);
             repositories = (data ?? new())
                 .OrderByDescending(r => r.Pushed_At ?? r.Updated_At)
                 .ToList();

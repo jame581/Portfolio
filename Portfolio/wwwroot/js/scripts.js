@@ -4,7 +4,6 @@ function portfolioApplyTheme(theme) {
     const nextTheme = theme === "light" ? "light" : "dark";
     document.documentElement.dataset.theme = nextTheme;
     try { localStorage.setItem(PortfolioThemeStorageKey, nextTheme); } catch { }
-    window.dispatchEvent(new Event("portfolio-theme"));
 }
 function portfolioGetTheme() {
     try {
@@ -20,13 +19,35 @@ window.PortfolioTheme = {
 portfolioApplyTheme(portfolioGetTheme());
 
 // Smooth-scroll into view by element id. Called from AnchorNavigation and NavMenu.
+// The live feeds add a section a moment later, so the target is followed until the visitor
+// does something, or for 15 seconds, which is longer than the feeds can take.
+let _followedId = null;
+let _followedUntil = 0;
+function portfolioFollow(id) {
+    _followedId = id;
+    _followedUntil = performance.now() + 15000;
+}
 function BlazorScrollToId(id) {
-    const element = document.getElementById(id);
+    portfolioFollow(id);
+    portfolioScrollToFollowed();
+}
+function portfolioScrollToFollowed() {
+    if (_followedId === null || performance.now() > _followedUntil) return;
+    const element = document.getElementById(_followedId);
     if (element instanceof HTMLElement) {
         const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         element.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start', inline: 'nearest' });
     }
 }
+for (const name of ['wheel', 'touchmove', 'pointerdown', 'keydown', 'popstate']) {
+    window.addEventListener(name, () => { _followedId = null; }, { capture: true, passive: true });
+}
+// Blazor scrolls to links within the page by itself, so only the following is needed there.
+window.addEventListener('click', (e) => {
+    const link = e.target instanceof Element ? e.target.closest('a[href*="/#"]') : null;
+    if (link && link.origin === location.origin && !e.ctrlKey && !e.metaKey && !e.shiftKey) portfolioFollow(link.hash.slice(1));
+}, { capture: true });
+new ResizeObserver(portfolioScrollToFollowed).observe(document.body);
 
 // Marks the current section in the menu. dotnetRef must expose `SetActiveSection(string)`.
 let _stopSectionSpy = null;
@@ -66,6 +87,14 @@ function PortfolioDisposeObservers() {
 function PortfolioFocusProject(index) {
     const option = document.querySelector(`.project-option[data-project-index="${index}"]`);
     if (option instanceof HTMLElement) option.focus();
+}
+
+// On phones the games are stacked, so closing the one above can push the new one off the top.
+function PortfolioRevealProject(index) {
+    const option = document.querySelector(`.project-option[data-project-index="${index}"]`);
+    const shelf = option?.closest('.shelf');
+    if (!shelf || getComputedStyle(shelf).flexDirection !== 'column') return;
+    if (option.getBoundingClientRect().top < 76) option.scrollIntoView({ behavior: 'auto', block: 'start' });
 }
 
 // Prevent page scrolling only for navigation keys handled by the project selector.

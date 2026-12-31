@@ -1,6 +1,4 @@
 @inject FeedService Feed
-@inject NavigationManager Nav
-@inject IJSRuntime JS
 
 @if (Feed.Entries.Count > 0)
 {
@@ -51,19 +49,6 @@
         { ("Everything", null), ("Posts", FeedKind.Said), ("Releases", FeedKind.Released) };
 
     private FeedKind? _filter;
-    private bool _scrollWhenShown;
 
-    protected override async Task OnInitializedAsync()
-    {
-        // A direct link here arrives before the feeds do, so scroll once there is something to show.
-        _scrollWhenShown = Feed.Entries.Count == 0 && new Uri(Nav.Uri).Fragment == "#patch-notes";
-        await Feed.EnsureLoadedAsync();
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (!_scrollWhenShown || Feed.Entries.Count == 0) return;
-        _scrollWhenShown = false;
-        await JS.TryInvokeVoidAsync("BlazorScrollToId", "patch-notes");
-    }
+    protected override Task OnInitializedAsync() => Feed.EnsureLoadedAsync();
 }

@@ -93,11 +93,7 @@ public sealed partial class FeedService(HttpClient http, IJSRuntime js)
     {
         using var limit = new CancellationTokenSource(SourceTimeout);
         try { return await source(limit.Token); }
-        catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException
-            or InvalidOperationException or KeyNotFoundException or FormatException or IndexOutOfRangeException)
-        {
-            return null;
-        }
+        catch (Exception) { return null; } // whatever a source sends, the others still show
     }
 
     // Both networks carry the same posts, so Bluesky only steps in when Mastodon is down.
@@ -112,12 +108,12 @@ public sealed partial class FeedService(HttpClient http, IJSRuntime js)
             if (post.GetProperty("sensitive").GetBoolean()) continue;
             var text = FeedRules.PlainText(post.GetProperty("content").GetString() ?? "");
             var tags = post.GetProperty("tags").EnumerateArray().Select(t => t.GetProperty("name").GetString() ?? "").ToList();
-            var url = Text(post, "url");
+            var url = Link(post, "url");
             if (text.Length == 0 || url is null || !FeedRules.IsWanted(text, tags)) continue;
 
             var media = post.GetProperty("media_attachments").EnumerateArray().FirstOrDefault();
             entries.Add(new(FeedKind.Said, "", text, "Mastodon", url, post.GetProperty("created_at").GetDateTimeOffset(),
-                Text(media, "preview_url"), Text(media, "description")));
+                Link(media, "preview_url"), Text(media, "description")));
         }
         return entries;
     }
@@ -142,10 +138,10 @@ public sealed partial class FeedService(HttpClient http, IJSRuntime js)
             string? image = null, alt = null;
             if (post.TryGetProperty("embed", out var embed))
             {
-                image = Text(embed, "thumbnail");
+                image = Link(embed, "thumbnail");
                 alt = Text(embed, "alt");
                 if (embed.TryGetProperty("images", out var images) && images.EnumerateArray().FirstOrDefault() is { ValueKind: JsonValueKind.Object } first)
-                    (image, alt) = (Text(first, "thumb"), Text(first, "alt"));
+                    (image, alt) = (Link(first, "thumb"), Text(first, "alt"));
             }
             var id = post.GetProperty("uri").GetString()!.Split('/')[^1];
             entries.Add(new(FeedKind.Said, "", text, "Bluesky", $"https://bsky.app/profile/{BlueskyHandle}/post/{id}",
@@ -164,7 +160,7 @@ public sealed partial class FeedService(HttpClient http, IJSRuntime js)
             if (release.GetProperty("draft").GetBoolean() || release.GetProperty("prerelease").GetBoolean()) continue;
             var info = new ReleaseInfo(
                 release.GetProperty("tag_name").GetString()!,
-                release.GetProperty("html_url").GetString()!,
+                Link(release, "html_url") ?? "https://github.com/jame581/" + repo,
                 release.GetProperty("published_at").GetDateTimeOffset());
             // "v1.7.0 \u2014 Crash fixes" becomes "HalfLife Caffeine v1.7.0: Crash fixes".
             var title = (Text(release, "name") ?? "").Split(" \u2014 ", 2);
@@ -199,6 +195,9 @@ public sealed partial class FeedService(HttpClient http, IJSRuntime js)
     private static string? Text(JsonElement element, string name) =>
         element.ValueKind == JsonValueKind.Object && element.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String
             ? value.GetString() : null;
+
+    private static string? Link(JsonElement element, string name) =>
+        Text(element, name) is { } url && url.StartsWith("https://", StringComparison.Ordinal) ? url : null;
 
     [GeneratedRegex("<item>.*?</item>", RegexOptions.Singleline)]
     private static partial Regex Items();

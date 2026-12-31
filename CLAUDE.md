@@ -16,7 +16,7 @@ The `<base href="/" />` in `wwwroot/index.html` is correct for the custom domain
 
 **Top menu with scroll-spy.** Section IDs live in a single `private static readonly Sections` record array inside `Shared/NavMenu.razor`; the matching `<section id="…">` attributes are on the section components in `Portfolio/Components/`. Keep both in sync, and keep the order in `Pages/Index.razor` matching. `education`, `skills` and `interests` are nested in `AboutMeSection.razor` and keep their IDs so old links work. The hero text is repeated in `wwwroot/index.html`, where it shows until Blazor starts.
 
-**JS interop.** When adding new scroll-driven behavior, prefer extending `wwwroot/js/scripts.js` over adding a new JS file (it's loaded directly from `index.html`, no bundler). Call JS from C# through `TryInvokeAsync`/`TryInvokeVoidAsync` in `Services/JsCalls.cs`; unguarded calls raise warning BL0016.
+**JS interop.** When adding new scroll-driven behavior, prefer extending `wwwroot/js/scripts.js` over adding a new JS file (it's loaded directly from `index.html`, no bundler). Call JS from C# through `TryInvokeAsync`/`TryInvokeVoidAsync` in `Services/JsCalls.cs`; unguarded calls raise warning BL0016. Never write to `Console.Error`: Blazor shows its error bar for it. `BlazorScrollToId` and clicks on section links keep following their target until the visitor scrolls, clicks or types, because Patch notes appears late and moves everything below it.
 
 **Fencing toy.** `Services/FencerSim.cs` is the whole netcode simulation, plain C# without Blazor. `PortfolioFencer` in `scripts.js` runs the frame loop, calls `FencerToy.Frame` and draws. The page shows `FencerSim.cs` to visitors as an embedded resource, so keep that file readable.
 

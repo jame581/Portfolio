@@ -53,7 +53,7 @@ public static partial class FeedRules
     [GeneratedRegex(@"<[^>]*>")]
     private static partial Regex Markup();
 
-    [GeneratedRegex(@"(\s*#\w+)+\s*$")]
+    [GeneratedRegex(@"(?:(?<!\S)#(?=\w*\p{L})\w+\s*)+$")]
     private static partial Regex EndHashtags();
 
     [GeneratedRegex(@"\s*\n\s*")]

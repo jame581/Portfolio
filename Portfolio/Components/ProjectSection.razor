@@ -20,7 +20,7 @@
                             id="project-tab-@index"
                             data-project-index="@index"
                             tabindex="@(selected ? 0 : -1)"
-                            @onclick="() => SelectProject(index)"><span>@game.Title</span></button>
+                            @onclick="() => OpenProject(index)"><span>@game.Title</span></button>
                 }
             </div>
             <article class="game" id="selected-project-panel" role="tabpanel"
@@ -47,6 +47,7 @@
 
 @code {
     private int _selectedProjectIndex;
+    private bool _reveal;
 
     private Shipped SelectedProject => ShippedTitles[_selectedProjectIndex];
 
@@ -54,6 +55,15 @@
     {
         if (firstRender)
             await JS.TryInvokeVoidAsync("PortfolioBindProjectKeys");
+        if (!_reveal) return;
+        _reveal = false;
+        await JS.TryInvokeVoidAsync("PortfolioRevealProject", _selectedProjectIndex);
+    }
+
+    private void OpenProject(int index)
+    {
+        SelectProject(index);
+        _reveal = true;
     }
 
     private void SelectProject(int index) => _selectedProjectIndex = index;
